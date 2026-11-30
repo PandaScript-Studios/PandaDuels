@@ -2,6 +2,8 @@
 
 Duels and practice for Paper and Folia, by PandaScript. One jar for Minecraft 1.20.6 through 26.x, Java 21.
 
+Full documentation: **https://docs.pandascript.dev/pandaduels/** · Download: [Modrinth](https://modrinth.com/plugin/pandaduels)
+
 Everything a practice server needs is in the base plugin: arenas that reset themselves, kits with rules, unranked and
 ranked queues with Elo, direct duels with rounds and money bets, own-item stake duels, parties, tournaments, spectating,
 stats, leaderboards, match history, a kit layout editor, lobby items, queue signs and PlaceholderAPI.
