@@ -55,7 +55,13 @@ public final class LobbyListener implements Listener {
     public void run(Player p, String action) {
         String[] parts = action.split(" ");
         switch (parts[0].toLowerCase(Locale.ROOT)) {
-            case "queue" -> pd.menus().queue(p, parts.length > 1 && parts[1].equalsIgnoreCase("ranked"));
+            case "queue" -> {
+                if (p.hasPermission("pandaduels.queue")) {
+                    pd.menus().queue(p, parts.length > 1 && parts[1].equalsIgnoreCase("ranked"));
+                } else {
+                    pd.msg().send(p, "no-permission");
+                }
+            }
             case "party" -> pd.menus().party(p);
             case "leaderboard" -> pd.menus().leaderboard(p, null);
             case "settings" -> pd.menus().settings(p);
@@ -130,6 +136,10 @@ public final class LobbyListener implements Listener {
         String kit = sign.getPersistentDataContainer().get(Tags.SIGN_KIT, PersistentDataType.STRING);
         if (kit == null) {
             return false;
+        }
+        if (!p.hasPermission("pandaduels.queue")) {
+            pd.msg().send(p, "no-permission");
+            return true;
         }
         String mode = sign.getPersistentDataContainer().get(Tags.SIGN_MODE, PersistentDataType.STRING);
         pd.queues().join(p, kit, "ranked".equals(mode));
