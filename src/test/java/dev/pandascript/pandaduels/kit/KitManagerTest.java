@@ -37,7 +37,30 @@ class KitManagerTest {
         assertFalse(kits.get("duel").has(Rule.BUILD_HEIGHT_LIMIT));
         assertTrue(kits.get("bridge").has(Rule.NO_FRIENDLY_FIRE));
         assertTrue(kits.get("bridge").has(Rule.BUILD_HEIGHT_LIMIT));
+    }
 
+    @Test
+    void ownItemsKitHasNoFriendlyFire() throws IOException {
+        assertTrue(manager("kits: {}\n").get(KitManager.OWN).has(Rule.NO_FRIENDLY_FIRE));
+    }
+
+    @Test
+    void oldKitThatFailsToLoadIsMigratedForWhenItLoads() throws IOException {
+        KitManager kits = manager("""
+                kits:
+                  bridge:
+                    rules: [build]
+                    contents: "!!not-base64!!"
+                """);
+        assertNull(kits.get("bridge"));
+        kits.save();
+
+        File file = new File(dir, "kits.yml");
+        String saved = Files.readString(file.toPath());
+        assertTrue(saved.contains("rules-version: 2"));
+        kits = manager(saved.replace("!!not-base64!!", ""));
+        assertTrue(kits.get("bridge").has(Rule.NO_FRIENDLY_FIRE));
+        assertTrue(kits.get("bridge").has(Rule.BUILD_HEIGHT_LIMIT));
     }
 
     @Test

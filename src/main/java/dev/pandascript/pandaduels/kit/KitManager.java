@@ -67,6 +67,7 @@ public final class KitManager {
         k.displayName("Own items");
         k.rules().add(Rule.OWN_INVENTORY);
         k.rules().add(Rule.NO_ITEM_DROPS);
+        k.rules().add(Rule.NO_FRIENDLY_FIRE);
         return k;
     }
 
@@ -105,14 +106,11 @@ public final class KitManager {
                 if (!(raw instanceof ConfigurationSection s)) {
                     throw new IllegalArgumentException("not a section");
                 }
-                Kit k = read(id, s);
                 if (migrate) {
-                    k.rules().add(Rule.NO_FRIENDLY_FIRE);
-                    if (k.allowsBuilding()) {
-                        k.rules().add(Rule.BUILD_HEIGHT_LIMIT);
-                    }
+                    addOldBehaviour(s);
                     migrated++;
                 }
+                Kit k = read(id, s);
                 kits.put(k.id(), k);
             } catch (Exception ex) {
                 unreadable.put(id, raw);
@@ -123,6 +121,22 @@ public final class KitManager {
             log.info("Added no_friendly_fire (and build_height_limit on building kits) to " + migrated
                     + " kits to keep their old behaviour; kits.yml is rewritten on the next kit change.");
         }
+    }
+
+    /**
+     * Done on the entry before it is read, so a kit whose items can't be read is still saved with these rules and
+     * has them when it loads again; the file's rules-version says nothing about a single kit.
+     */
+    private static void addOldBehaviour(ConfigurationSection s) {
+        List<String> rules = new ArrayList<>(s.getStringList("rules"));
+        // The rules that let a kit place blocks in 1.0.0, which always applied the build height.
+        boolean built = rules.stream().anyMatch(r -> r.equalsIgnoreCase("build") || r.equalsIgnoreCase("spleef")
+                || r.equalsIgnoreCase("break_any"));
+        rules.add("no_friendly_fire");
+        if (built) {
+            rules.add("build_height_limit");
+        }
+        s.set("rules", rules);
     }
 
     private Kit read(String id, ConfigurationSection s) {
