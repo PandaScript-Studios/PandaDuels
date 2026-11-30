@@ -1,7 +1,8 @@
 # PandaDuels by PandaScript. Every setting has a comment; change it and use /pd reload, or restart.
+# Settings marked "restart to apply" are read once at startup and ignore /pd reload.
 
 storage:
-  # sqlite (a file in this folder) or mysql (also works for MariaDB).
+  # sqlite (a file in this folder) or mysql (also works for MariaDB). All storage settings: restart to apply.
   type: sqlite
   mysql:
     host: localhost
@@ -39,7 +40,8 @@ match:
   sneak-to-ready: true
   # Commands players may use during a match.
   allowed-commands: [leave, forfeit, msg, tell, r, reply, w, me]
-  # Commands run by the console when a match ends. {winner} {loser} {kit} are filled in.
+  # Commands run by the console when a match ends. {winner} {loser} {kit} are filled in, and {player} is
+  # the winner in win-commands (run once per winner) and the loser in lose-commands (run once per loser).
   win-commands: []
   lose-commands: []
   # Let players in a match open chests and other containers inside the arena (kit items could be hidden there).
@@ -48,14 +50,14 @@ match:
   sudden-death-seconds: 60
 
 own-inventory:
-  # For "/duel <player> own stake": the loser's items go to the winner (as /duel claim mail if they don't fit).
+  # For "/duel <player> own stake": the loser's items go to the winner (always sent as /duel claim mail).
   allow-stake: true
 
 betting:
   enabled: true
   min: 100
   max: 1000000
-  # Part of the pot the server keeps (0.05 = 5%).
+  # Part of the pot the server keeps (0.05 = 5%). Restart to apply.
   tax: 0.0
 
 requests:
@@ -75,6 +77,7 @@ queue:
   block-same-address: true
 
 ranked:
+  # start-elo, k-factor, placement-matches, placement-k-factor and floor: restart to apply.
   start-elo: 1000
   k-factor: 32
   placement-matches: 5
@@ -98,6 +101,6 @@ tournament:
   winner-commands: []
 
 leaderboards:
-  # How often the leaderboards are read from storage, in seconds.
+  # How often the leaderboards are read from storage, in seconds. Restart to apply.
   refresh-seconds: 60
   size: 10
