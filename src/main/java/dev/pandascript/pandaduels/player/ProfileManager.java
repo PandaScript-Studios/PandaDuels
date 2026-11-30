@@ -7,11 +7,12 @@ import dev.pandascript.pandaduels.kit.Kit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 public final class ProfileManager {
 
@@ -40,12 +41,9 @@ public final class ProfileManager {
         return storage.loadPlayer(u, p.getName())
                 .thenCompose(requests -> {
                     profile.requests(requests);
-                    return storage.loadStats(u);
+                    return storage.loadStats(u, rows -> cache(u, rows));
                 })
-                .thenCompose(stats -> {
-                    profile.putStats(stats);
-                    return storage.layouts(u);
-                })
+                .thenCompose(done -> storage.layouts(u))
                 .thenApply(layouts -> {
                     for (Map.Entry<String, String> e : layouts.entrySet()) {
                         profile.layouts().put(e.getKey(), ItemCodec.decode(e.getValue(), Kit.SIZE));
@@ -56,33 +54,28 @@ public final class ProfileManager {
     }
 
     /**
-     * Deletes a player's stats. For an online player memory is cleared and the delete queued under the same lock
-     * StatsService saves under, so storage (one FIFO thread) sees the reset and any later result in that order.
+     * Storage calls this on the database thread, in the same step that left {@code rows} in the database. A profile
+     * is in {@link #online} before its own load is queued, so every step either finds it here or runs before that
+     * load; either way the profile ends up with what the database holds.
      */
-    public CompletableFuture<Void> resetStats(UUID uuid) {
+    private void cache(UUID uuid, Map<String, StatsRow> rows) {
         Profile profile = online.get(uuid);
-        if (profile == null) {
-            return storage.resetStats(uuid);
-        }
-        synchronized (profile) {
-            profile.allStats().clear();
-            return storage.resetStats(uuid);
+        if (profile != null) {
+            profile.setStats(rows);
         }
     }
 
-    /** The season formula for an online player's cached stats, saved in the same lock; storage did the rest. */
-    public CompletableFuture<Void> softenStats(UUID uuid, int base, double keep) {
-        Profile profile = online.get(uuid);
-        if (profile == null) {
-            return CompletableFuture.completedFuture(null);
-        }
-        synchronized (profile) {
-            for (StatsRow r : profile.allStats().values()) {
-                r.elo = (int) Math.round(base + (r.elo - base) * keep);
-                r.streak = 0;
-            }
-            return storage.saveStats(uuid, new ArrayList<>(profile.allStats().values()));
-        }
+    public CompletableFuture<Void> changeStats(UUID uuid, Function<Map<String, StatsRow>, List<StatsRow>> change) {
+        return storage.changeStats(uuid, change, rows -> cache(uuid, rows));
+    }
+
+    public CompletableFuture<Void> resetStats(UUID uuid) {
+        return storage.resetStats(uuid, rows -> cache(uuid, rows));
+    }
+
+    /** The season formula on everyone's stats. Completes with the number of rows changed. */
+    public CompletableFuture<Integer> softenStats(int base, double keep) {
+        return storage.softenElo(base, keep, online.keySet(), this::cache);
     }
 
     public void unload(UUID uuid) {
@@ -96,8 +89,7 @@ public final class ProfileManager {
             return CompletableFuture.completedFuture(p);
         }
         Profile offline = new Profile(uuid, name, startElo);
-        return storage.loadStats(uuid).thenApply(s -> {
-            offline.putStats(s);
+        return storage.loadStats(uuid, offline::setStats).thenApply(done -> {
             offline.loaded(true);
             return offline;
         });

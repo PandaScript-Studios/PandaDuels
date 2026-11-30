@@ -25,30 +25,26 @@ public final class StatsService {
     }
 
     public void record(Outcome o) {
-        profiles.lookup(o.uuid(), o.name()).thenAccept(profile -> {
-            StatsRow kit;
-            StatsRow global;
-            synchronized (profile) {
-                kit = profile.stats(o.kit());
-                global = profile.stats(StatsRow.GLOBAL);
-                apply(kit, o);
-                apply(global, o);
-                if (o.eloChange() != null) {
-                    kit.elo = elo.apply(kit.elo, o.eloChange());
-                    kit.rankedPlayed++;
-                    global.rankedPlayed++;
-                    int sum = 0;
-                    int n = 0;
-                    for (StatsRow r : profile.allStats().values()) {
-                        if (!r.kit.equals(StatsRow.GLOBAL) && r.rankedPlayed > 0) {
-                            sum += r.elo;
-                            n++;
-                        }
+        profiles.changeStats(o.uuid(), rows -> {
+            StatsRow kit = rows.computeIfAbsent(o.kit(), k -> new StatsRow(k, storage.startElo()));
+            StatsRow global = rows.computeIfAbsent(StatsRow.GLOBAL, k -> new StatsRow(k, storage.startElo()));
+            apply(kit, o);
+            apply(global, o);
+            if (o.eloChange() != null) {
+                kit.elo = elo.apply(kit.elo, o.eloChange());
+                kit.rankedPlayed++;
+                global.rankedPlayed++;
+                int sum = 0;
+                int n = 0;
+                for (StatsRow r : rows.values()) {
+                    if (!r.kit.equals(StatsRow.GLOBAL) && r.rankedPlayed > 0) {
+                        sum += r.elo;
+                        n++;
                     }
-                    global.elo = n == 0 ? global.elo : Math.round((float) sum / n);
                 }
-                storage.saveStats(o.uuid(), List.of(kit, global));
+                global.elo = n == 0 ? global.elo : Math.round((float) sum / n);
             }
+            return List.of(kit, global);
         });
     }
 

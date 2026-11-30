@@ -1,6 +1,6 @@
 package dev.pandascript.pandaduels.storage;
 
-/** One player's numbers in one kit. Kit "*" holds the global totals. Mutable, guarded by its owner's lock. */
+/** One player's numbers in one kit. Kit "*" holds the global totals. Edited only on the database thread, before a profile gets it. */
 public final class StatsRow {
 
     public static final String GLOBAL = "*";

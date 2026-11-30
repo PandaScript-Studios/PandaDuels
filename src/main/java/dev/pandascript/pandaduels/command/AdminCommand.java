@@ -26,7 +26,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** /pd: setup and staff tools. Every sub command needs pandaduels.admin. */
@@ -577,11 +576,9 @@ public final class AdminCommand implements TabExecutor {
             say(s, "Add 'confirm' to do it: /pd season reset confirm");
             return;
         }
-        pd.storage().softenElo(pd.settings().startElo, pd.settings().seasonKeep).thenCompose(n -> {
+        pd.profiles().softenStats(pd.settings().startElo, pd.settings().seasonKeep).thenAccept(n -> {
             pd.storage().meta("season", String.valueOf(System.currentTimeMillis()));
-            CompletableFuture<?>[] reloads = pd.getServer().getOnlinePlayers().stream()
-                    .map(p -> pd.profiles().softenStats(p.getUniqueId(), pd.settings().startElo, pd.settings().seasonKeep)).toArray(CompletableFuture[]::new);
-            return CompletableFuture.allOf(reloads).thenRun(() -> say(s, "Season reset: " + n + " stat rows changed."));
+            say(s, "Season reset: " + n + " stat rows changed.");
         });
     }
 

@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +14,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -132,38 +136,24 @@ public final class Storage {
     }
 
     // stats
+    //
+    // Stats are written only by the calls below, each in one step on the database thread, and each hands the rows
+    // it left behind to its cache callback before the next call runs. Nothing is read in one call and written back
+    // in another, so a reset can't be undone by a result, a load or a save that started before it.
 
-    public CompletableFuture<Map<String, StatsRow>> loadStats(UUID uuid) {
+    public CompletableFuture<Void> loadStats(UUID uuid, Consumer<Map<String, StatsRow>> cache) {
         return submit("load stats", c -> {
-            Map<String, StatsRow> out = new HashMap<>();
-            try (PreparedStatement ps = c.prepareStatement("SELECT kit, elo, wins, losses, kills, deaths, streak,"
-                    + " best_streak, ranked_played FROM pd_stats WHERE uuid = ?")) {
-                ps.setString(1, uuid.toString());
-                try (ResultSet rs = ps.executeQuery()) {
-                    while (rs.next()) {
-                        StatsRow r = new StatsRow(rs.getString(1), rs.getInt(2));
-                        r.wins = rs.getInt(3);
-                        r.losses = rs.getInt(4);
-                        r.kills = rs.getInt(5);
-                        r.deaths = rs.getInt(6);
-                        r.streak = rs.getInt(7);
-                        r.bestStreak = rs.getInt(8);
-                        r.rankedPlayed = rs.getInt(9);
-                        out.put(r.kit, r);
-                    }
-                }
-            }
-            return out;
+            cache.accept(readStats(c, uuid));
+            return null;
         });
     }
 
-    public CompletableFuture<Void> saveStats(UUID uuid, List<StatsRow> rows) {
-        List<StatsRow> copies = new ArrayList<>();
-        for (StatsRow r : rows) {
-            copies.add(r.copy());
-        }
+    /** {@code change} edits the player's rows and returns the ones to save. */
+    public CompletableFuture<Void> changeStats(UUID uuid, Function<Map<String, StatsRow>, List<StatsRow>> change,
+                                               Consumer<Map<String, StatsRow>> cache) {
         return submit("save stats", c -> {
-            for (StatsRow r : copies) {
+            Map<String, StatsRow> rows = readStats(c, uuid);
+            for (StatsRow r : change.apply(rows)) {
                 upsert(c, "UPDATE pd_stats SET elo = ?, wins = ?, losses = ?, kills = ?, deaths = ?, streak = ?,"
                                 + " best_streak = ?, ranked_played = ? WHERE uuid = ? AND kit = ?",
                         new Object[]{r.elo, r.wins, r.losses, r.kills, r.deaths, r.streak, r.bestStreak,
@@ -173,8 +163,31 @@ public final class Storage {
                         new Object[]{uuid.toString(), r.kit, r.elo, r.wins, r.losses, r.kills, r.deaths, r.streak,
                                 r.bestStreak, r.rankedPlayed});
             }
+            cache.accept(rows);
             return null;
         });
+    }
+
+    private static Map<String, StatsRow> readStats(Connection c, UUID uuid) throws SQLException {
+        Map<String, StatsRow> out = new HashMap<>();
+        try (PreparedStatement ps = c.prepareStatement("SELECT kit, elo, wins, losses, kills, deaths, streak,"
+                + " best_streak, ranked_played FROM pd_stats WHERE uuid = ?")) {
+            ps.setString(1, uuid.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    StatsRow r = new StatsRow(rs.getString(1), rs.getInt(2));
+                    r.wins = rs.getInt(3);
+                    r.losses = rs.getInt(4);
+                    r.kills = rs.getInt(5);
+                    r.deaths = rs.getInt(6);
+                    r.streak = rs.getInt(7);
+                    r.bestStreak = rs.getInt(8);
+                    r.rankedPlayed = rs.getInt(9);
+                    out.put(r.kit, r);
+                }
+            }
+        }
+        return out;
     }
 
     /** column: elo, wins, kills or best_streak. */
@@ -200,21 +213,29 @@ public final class Storage {
         });
     }
 
-    public CompletableFuture<Integer> softenElo(int base, double keep) {
+    /** {@code cached} is read on the database thread: the players whose new rows {@code cache} should get. */
+    public CompletableFuture<Integer> softenElo(int base, double keep, Collection<UUID> cached,
+                                                BiConsumer<UUID, Map<String, StatsRow>> cache) {
         return submit("season reset", c -> {
+            int changed;
             try (PreparedStatement ps = c.prepareStatement(
                     "UPDATE pd_stats SET elo = ROUND(? + (elo - ?) * ?), streak = 0")) {
                 ps.setInt(1, base);
                 ps.setInt(2, base);
                 ps.setDouble(3, keep);
-                return ps.executeUpdate();
+                changed = ps.executeUpdate();
             }
+            for (UUID uuid : cached) {
+                cache.accept(uuid, readStats(c, uuid));
+            }
+            return changed;
         });
     }
 
-    public CompletableFuture<Void> resetStats(UUID uuid) {
+    public CompletableFuture<Void> resetStats(UUID uuid, Consumer<Map<String, StatsRow>> cache) {
         return submit("reset stats", c -> {
             exec(c, "DELETE FROM pd_stats WHERE uuid = ?", uuid.toString());
+            cache.accept(Map.of());
             return null;
         });
     }

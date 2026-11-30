@@ -7,7 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** An online player's duel data. Stats rows are changed only inside {@code synchronized (profile)}. */
+/** An online player's duel data. Stats rows are never edited here, only replaced by {@link #setStats}. */
 public final class Profile {
 
     private final UUID uuid;
@@ -37,10 +37,6 @@ public final class Profile {
         this.name = n;
     }
 
-    public synchronized StatsRow stats(String kit) {
-        return stats.computeIfAbsent(kit, k -> new StatsRow(k, startElo));
-    }
-
     public StatsRow statsOrNull(String kit) {
         return stats.get(kit);
     }
@@ -49,7 +45,9 @@ public final class Profile {
         return stats;
     }
 
-    public void putStats(Map<String, StatsRow> rows) {
+    /** Only for {@link ProfileManager}, with rows nothing will edit again; see its cache method. */
+    void setStats(Map<String, StatsRow> rows) {
+        stats.keySet().retainAll(rows.keySet());
         stats.putAll(rows);
     }
 
