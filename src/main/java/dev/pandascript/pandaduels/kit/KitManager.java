@@ -25,6 +25,8 @@ public final class KitManager {
     private final File file;
     private final Logger log;
     private final Map<String, Kit> kits = new ConcurrentHashMap<>();
+    /** Kits that failed to load, kept as read so save() doesn't delete them from kits.yml. */
+    private final Map<String, ConfigurationSection> unreadable = new ConcurrentHashMap<>();
 
     public KitManager(File dataFolder, Logger log) {
         this.file = new File(dataFolder, "kits.yml");
@@ -72,6 +74,7 @@ public final class KitManager {
             throw new IllegalArgumentException("kit '" + id + "' already exists");
         }
         Kit k = new Kit(key);
+        unreadable.remove(key);
         kits.put(key, k);
         return k;
     }
@@ -82,6 +85,7 @@ public final class KitManager {
 
     public void load() {
         kits.clear();
+        unreadable.clear();
         if (!file.exists()) {
             return;
         }
@@ -92,48 +96,59 @@ public final class KitManager {
         }
         for (String id : root.getKeys(false)) {
             ConfigurationSection s = root.getConfigurationSection(id);
-            Kit k = new Kit(id.toLowerCase(Locale.ROOT));
-            k.displayName(s.getString("name", id));
-            String icon = s.getString("icon");
-            if (icon != null && !icon.isBlank()) {
-                k.icon(ItemCodec.decodeOne(icon));
+            try {
+                Kit k = read(id, s);
+                kits.put(k.id(), k);
+            } catch (Exception ex) {
+                unreadable.put(id, s);
+                log.severe("Kit " + id + " could not be loaded and is skipped (it stays in kits.yml): " + ex);
             }
-            k.contents(ItemCodec.decode(s.getString("contents", ""), Kit.SIZE));
-            for (String e : s.getStringList("effects")) {
-                PotionEffect pe = parseEffect(e);
-                if (pe == null) {
-                    log.warning("Kit " + id + ": unknown effect '" + e + "', skipped");
-                } else {
-                    k.effects().add(pe);
-                }
-            }
-            for (String r : s.getStringList("rules")) {
-                try {
-                    k.rules().add(Rule.valueOf(r.toUpperCase(Locale.ROOT)));
-                } catch (IllegalArgumentException ex) {
-                    log.warning("Kit " + id + ": unknown rule '" + r + "', skipped");
-                }
-            }
-            KitSettings st = new KitSettings();
-            ConfigurationSection ss = s.getConfigurationSection("settings");
-            if (ss != null) {
-                st.roundsToWin = Math.max(1, ss.getInt("rounds-to-win", st.roundsToWin));
-                st.timeLimitSeconds = Math.max(0, ss.getInt("time-limit-seconds", st.timeLimitSeconds));
-                st.boxingHits = Math.max(1, ss.getInt("boxing-hits", st.boxingHits));
-                st.pearlCooldownSeconds = Math.max(0, ss.getInt("pearl-cooldown-seconds", st.pearlCooldownSeconds));
-                st.buildHeight = Math.max(1, ss.getInt("build-height", st.buildHeight));
-                st.maxHealth = Math.max(1, ss.getDouble("max-health", st.maxHealth));
-                st.countdownSeconds = Math.max(0, ss.getInt("countdown-seconds", st.countdownSeconds));
-            }
-            k.settings(st);
-            k.ranked(s.getBoolean("ranked", false));
-            k.enabled(s.getBoolean("enabled", true));
-            kits.put(k.id(), k);
         }
+    }
+
+    private Kit read(String id, ConfigurationSection s) {
+        Kit k = new Kit(id.toLowerCase(Locale.ROOT));
+        k.displayName(s.getString("name", id));
+        String icon = s.getString("icon");
+        if (icon != null && !icon.isBlank()) {
+            k.icon(ItemCodec.decodeOne(icon));
+        }
+        k.contents(ItemCodec.decode(s.getString("contents", ""), Kit.SIZE));
+        for (String e : s.getStringList("effects")) {
+            PotionEffect pe = parseEffect(e);
+            if (pe == null) {
+                log.warning("Kit " + id + ": unknown effect '" + e + "', skipped");
+            } else {
+                k.effects().add(pe);
+            }
+        }
+        for (String r : s.getStringList("rules")) {
+            try {
+                k.rules().add(Rule.valueOf(r.toUpperCase(Locale.ROOT)));
+            } catch (IllegalArgumentException ex) {
+                log.warning("Kit " + id + ": unknown rule '" + r + "', skipped");
+            }
+        }
+        KitSettings st = new KitSettings();
+        ConfigurationSection ss = s.getConfigurationSection("settings");
+        if (ss != null) {
+            st.roundsToWin = Math.max(1, ss.getInt("rounds-to-win", st.roundsToWin));
+            st.timeLimitSeconds = Math.max(0, ss.getInt("time-limit-seconds", st.timeLimitSeconds));
+            st.boxingHits = Math.max(1, ss.getInt("boxing-hits", st.boxingHits));
+            st.pearlCooldownSeconds = Math.max(0, ss.getInt("pearl-cooldown-seconds", st.pearlCooldownSeconds));
+            st.buildHeight = Math.max(1, ss.getInt("build-height", st.buildHeight));
+            st.maxHealth = Math.max(1, ss.getDouble("max-health", st.maxHealth));
+            st.countdownSeconds = Math.max(0, ss.getInt("countdown-seconds", st.countdownSeconds));
+        }
+        k.settings(st);
+        k.ranked(s.getBoolean("ranked", false));
+        k.enabled(s.getBoolean("enabled", true));
+        return k;
     }
 
     public synchronized void save() {
         YamlConfiguration yaml = new YamlConfiguration();
+        unreadable.forEach((id, s) -> yaml.set("kits." + id, s));
         for (Kit k : kits.values()) {
             String p = "kits." + k.id() + ".";
             yaml.set(p + "name", k.displayName());
