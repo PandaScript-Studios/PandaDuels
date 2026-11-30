@@ -99,7 +99,7 @@ public final class ArenaListener implements Listener {
         Kit kit = m.kit();
         if (a != m.arena() || !m.fighting() || !m.isAlive(p.getUniqueId()) || !kit.allowsBuilding()
                 || (kit.has(Rule.SPLEEF) && !kit.has(Rule.BUILD))
-                || b.getY() > a.floorY() + kit.settings().buildHeight) {
+                || (kit.has(Rule.BUILD_HEIGHT_LIMIT) && b.getY() > a.floorY() + kit.settings().buildHeight)) {
             e.setCancelled(true);
             return;
         }

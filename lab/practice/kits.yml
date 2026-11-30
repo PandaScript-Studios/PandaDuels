@@ -6,6 +6,7 @@ kits:
     effects: []
     rules:
     - pearl_cooldown
+    - no_friendly_fire
     settings:
       rounds-to-win: 1
       time-limit-seconds: 0
@@ -24,6 +25,7 @@ kits:
     rules:
     - no_hunger
     - sumo
+    - no_friendly_fire
     settings:
       rounds-to-win: 1
       time-limit-seconds: 0
@@ -41,6 +43,8 @@ kits:
     effects: []
     rules:
     - build
+    - build_height_limit
+    - no_friendly_fire
     settings:
       rounds-to-win: 1
       time-limit-seconds: 0
@@ -60,6 +64,7 @@ kits:
     rules:
     - no_hunger
     - boxing
+    - no_friendly_fire
     settings:
       rounds-to-win: 1
       time-limit-seconds: 0
@@ -79,6 +84,8 @@ kits:
     - no_natural_regen
     - build
     - golden_heads
+    - build_height_limit
+    - no_friendly_fire
     settings:
       rounds-to-win: 1
       time-limit-seconds: 0
@@ -94,7 +101,8 @@ kits:
     icon: H4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDPzcxLTS5KTCuxSslMzM3PS4kvLs8vSmFmYE3OL80rYWBgYGQAALfYBmpAAAAA
     contents: H4sIAAAAAAAA/0XOMQoCMRBG4V/DgsRORe9iY7NnsJUxGd0gmVlmsnh93Sr1x4MXgYD9SI3ubF5UgMNth23JuNQinIxe7ZoLVZX88K9aDhiSLtIAbCJi0jqrsDSPOPeEJU0kra4QcOzgE9ks7P7vh4BTl0WexvQp8sZ6BfwA0J+yUp0AAAA=,H4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDLzcxLTS5KTCuxSs/PSUnNi08sKMhJZWZgTc4vzSthYGBQYAAAOovbnz8AAAA=,H4sIAAAAAAAA/+NiYGBm4HZJLEkMSy0qzszPY2AQsudgYMpMYRDNzcxLTS5KTCuxSs7Pz05NiU9KTU1jZmBNzi/NK2FgYFBgAAAyT9vxPgAAAA==,H4sIAAAAAAAA/12MsQ5AMBRFL0KkFrH5FYvFN1ibpooO3pP2+X8Vi5hucs7JVUCBZjJiZheiZwK6sUbuF7SHJ2eDWWU4WZIqUFq+SABkCsrycTI5kqjQ/1ttmeRxNaqXfJsogWnTaRxtsqfDG1psxvOIAAAA,H4sIAAAAAAAA/12MwQrCMBAFnw1KSC/FW/spXnrxG7yGkCaSQ3ZDdou/b8WD4HVmGAcYjPeg4ZG6FCbguloMZcNUC6XYQ9ZbYz2UwTnyTgrg5OAi18aUSMVh/m99ZNKPs7h8CZZfI9qZnl5eJSslkeP4BieEHLyJAAAA,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,H4sIAAAAAAAA/1XOsQ7CMAwE0IOAhNINIfgXFpZ+AytyHQMRil0l7v/TslQMNz3d6SIQ0PXkdJfasilwvB2wzQmXklW40tOvKVMxTY/BzFvAnm1SB7CJiGxlNBX1FnFeK6L8JvWyQMBphUmHKvTJ+poHwh+N1VzYfy+wm/MFoioOP54AAAA=,H4sIAAAAAAAA/1WOMQ4CMQwEFwISynUIUfAUGhreQIt8iQkRxD4lvv8TaE4UW412NB5wGK5kdOPasgqwv+ywzhGnkoVDpYedY6aiEu9vTilLag7boLMYgJWHD1omFRZrHsflxRKeJFa+wOGwgFnGyvTqpi5wf2iqahzsF4JN3wdbqhURoQAAAA==,H4sIAAAAAAAA/1XOsQ4CMQwDUENBQmVDiIkvYWHhG1hRSANXQZOqzf0/B8uJwdOTLUcgYHshp6u0nk2B3XmDZU44lqzCjR5+SpmKabrxIN3rm1wC1myjOoBFRGQr1VTUe8Rh7onyQOrlCwH7GUa9N6FX1uc0EP6oNnNh/13BasoHbjYATaMAAAA=,H4sIAAAAAAAA/1XOsQoCQQwE0NFVkLUTEb/FxsZvsJWYjV7QTY693P972hwWUz1mmAwkbC8UdJU2qBuwO2+w1IJjVRNu9IhTUapu5dbJu0okrNlHCwCLjMxeezexGDIOc0eMO7KoX0jYzzDavQm91J7TQPqjvnkIx+8GVlM+QIdnnJ8AAAA=,
     effects: []
-    rules: []
+    rules:
+    - no_friendly_fire
     settings:
       rounds-to-win: 1
       time-limit-seconds: 0

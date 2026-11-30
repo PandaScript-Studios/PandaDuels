@@ -86,7 +86,7 @@ public final class MatchListener implements Listener {
         Kit kit = m.kit();
         if (attacker != null && attacker != v) {
             if (match(attacker) != m || !m.isAlive(attacker.getUniqueId())
-                    || m.sameTeam(attacker.getUniqueId(), v.getUniqueId())) {
+                    || (kit.has(Rule.NO_FRIENDLY_FIRE) && m.sameTeam(attacker.getUniqueId(), v.getUniqueId()))) {
                 e.setCancelled(true);
                 return;
             }

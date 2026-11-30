@@ -13,7 +13,7 @@ const kits = {
     give: ['diamond_sword[enchantments={sharpness:3,unbreaking:3}]', 'ender_pearl 16', 'cooked_beef 64',
       'potion[potion_contents={potion:"minecraft:strong_swiftness"}] 1', ...Array(33).fill('splash_potion[potion_contents={potion:"minecraft:strong_healing"}]')],
     armor: { head: 'diamond_helmet' + prot(2), chest: 'diamond_chestplate' + prot(2), legs: 'diamond_leggings' + prot(2), feet: 'diamond_boots' + prot(2) },
-    rules: ['pearl_cooldown'], ranked: true,
+    rules: ['pearl_cooldown', 'no_friendly_fire'], ranked: true,
   },
   crystal: {
     name: 'Crystal',
@@ -22,25 +22,25 @@ const kits = {
       'totem_of_undying', 'totem_of_undying', 'netherite_pickaxe[enchantments={efficiency:5}]'],
     armor: { head: 'netherite_helmet' + prot(4), chest: 'netherite_chestplate' + prot(4),
       legs: 'netherite_leggings[enchantments={blast_protection:4,unbreaking:3}]', feet: 'netherite_boots' + prot(4), offhand: 'totem_of_undying' },
-    rules: ['build'], settings: { 'build-height': 30 }, ranked: true,
+    rules: ['build', 'build_height_limit', 'no_friendly_fire'], settings: { 'build-height': 30 }, ranked: true,
   },
-  sumo: { name: 'Sumo', give: [], rules: ['sumo', 'no_hunger'], settings: { 'countdown-seconds': 3 }, ranked: true },
+  sumo: { name: 'Sumo', give: [], rules: ['sumo', 'no_hunger', 'no_friendly_fire'], settings: { 'countdown-seconds': 3 }, ranked: true },
   boxing: {
-    name: 'Boxing', give: ['diamond_sword'], rules: ['boxing', 'no_hunger'], effect: 'speed', settings: { 'boxing-hits': 100 }, ranked: true,
+    name: 'Boxing', give: ['diamond_sword'], rules: ['boxing', 'no_hunger', 'no_friendly_fire'], effect: 'speed', settings: { 'boxing-hits': 100 }, ranked: true,
   },
   builduhc: {
     name: 'BuildUHC',
     give: ['diamond_sword[enchantments={sharpness:3}]', 'bow[enchantments={power:3}]', 'golden_apple 6', 'cobblestone 64', 'oak_planks 64',
       'water_bucket', 'lava_bucket', 'water_bucket', 'lava_bucket', 'diamond_pickaxe', 'diamond_axe', 'cooked_beef 32', 'arrow 32', 'cobblestone 64'],
     armor: { head: 'diamond_helmet' + prot(2), chest: 'diamond_chestplate' + prot(2), legs: 'diamond_leggings' + prot(2), feet: 'diamond_boots' + prot(2) },
-    rules: ['build', 'no_natural_regen', 'golden_heads'], ranked: true,
+    rules: ['build', 'build_height_limit', 'no_natural_regen', 'golden_heads', 'no_friendly_fire'], ranked: true,
   },
   gapple: {
     name: 'Gapple',
     give: ['diamond_sword[enchantments={sharpness:5,unbreaking:3}]', 'golden_apple 32', 'cooked_beef 32',
       'potion[potion_contents={potion:"minecraft:strong_strength"}]', 'potion[potion_contents={potion:"minecraft:strong_swiftness"}]'],
     armor: { head: 'diamond_helmet' + prot(4), chest: 'diamond_chestplate' + prot(4), legs: 'diamond_leggings' + prot(4), feet: 'diamond_boots' + prot(4) },
-    rules: [], ranked: true,
+    rules: ['no_friendly_fire'], ranked: true,
   },
 };
 
