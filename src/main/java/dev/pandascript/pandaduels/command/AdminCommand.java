@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 /** /pd: setup and staff tools. Every sub command needs pandaduels.admin. */
@@ -576,9 +577,11 @@ public final class AdminCommand implements TabExecutor {
             say(s, "Add 'confirm' to do it: /pd season reset confirm");
             return;
         }
-        pd.storage().softenElo(pd.settings().startElo, pd.settings().seasonKeep).thenAccept(n -> {
+        pd.storage().softenElo(pd.settings().startElo, pd.settings().seasonKeep).thenCompose(n -> {
             pd.storage().meta("season", String.valueOf(System.currentTimeMillis()));
-            say(s, "Season reset: " + n + " stat rows changed. Online players see it after they rejoin.");
+            CompletableFuture<?>[] reloads = pd.getServer().getOnlinePlayers().stream()
+                    .map(p -> pd.profiles().reloadStats(p.getUniqueId())).toArray(CompletableFuture[]::new);
+            return CompletableFuture.allOf(reloads).thenRun(() -> say(s, "Season reset: " + n + " stat rows changed."));
         });
     }
 
@@ -646,7 +649,8 @@ public final class AdminCommand implements TabExecutor {
                 pd.msg().send(s, "unknown-player", "name", a[0]);
                 return;
             }
-            pd.storage().resetStats(u).thenRun(() -> say(s, "Stats of " + a[0] + " deleted."));
+            pd.storage().resetStats(u).thenCompose(v -> pd.profiles().reloadStats(u))
+                    .thenRun(() -> say(s, "Stats of " + a[0] + " deleted."));
         });
     }
 

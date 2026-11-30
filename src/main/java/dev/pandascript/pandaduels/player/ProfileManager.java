@@ -53,6 +53,20 @@ public final class ProfileManager {
                 });
     }
 
+    /** Re-reads an online player's stats after storage was changed behind the profile's back. */
+    public CompletableFuture<Void> reloadStats(UUID uuid) {
+        Profile profile = online.get(uuid);
+        if (profile == null) {
+            return CompletableFuture.completedFuture(null);
+        }
+        return storage.loadStats(uuid).thenAccept(stats -> {
+            synchronized (profile) {
+                profile.allStats().clear();
+                profile.putStats(stats);
+            }
+        });
+    }
+
     public void unload(UUID uuid) {
         online.remove(uuid);
     }
