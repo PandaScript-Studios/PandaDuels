@@ -1,0 +1,103 @@
+# PandaDuels by PandaScript. Every setting has a comment; change it and use /pd reload, or restart.
+
+storage:
+  # sqlite (a file in this folder) or mysql (also works for MariaDB).
+  type: sqlite
+  mysql:
+    host: localhost
+    port: 3306
+    database: pandaduels
+    user: pandaduels
+    password: ""
+    pool-size: 4
+    parameters: "useUnicode=true&characterEncoding=utf8"
+
+# Where players go after a match. Set it in game with /pd setlobby.
+lobby: ""
+
+lobby-items:
+  # Give players the hotbar below while they are in the lobby world. Meant for practice servers; leave it off
+  # on a survival server, because with clear-inventory on it empties the inventory of anyone in the lobby world.
+  enabled: false
+  # Clear their inventory before handing out the items.
+  clear-inventory: true
+  items:
+    unranked: { slot: 0, material: IRON_SWORD, name: "<green>Unranked queue", action: "queue unranked" }
+    ranked: { slot: 1, material: DIAMOND_SWORD, name: "<aqua>Ranked queue", action: "queue ranked" }
+    party: { slot: 4, material: NAME_TAG, name: "<yellow>Party", action: "party" }
+    leaderboard: { slot: 7, material: BOOK, name: "<gold>Leaderboards", action: "leaderboard" }
+    settings: { slot: 8, material: COMPARATOR, name: "<gray>Settings", action: "settings" }
+
+match:
+  # Seconds a player who disconnects has to come back before it counts as a forfeit (0 = forfeit at once).
+  reconnect-seconds: 20
+  # A player hit in the last N seconds who disconnects loses at once (combat logging).
+  combat-tag-seconds: 10
+  # Seconds between rounds.
+  round-delay-seconds: 3
+  # Players can sneak between rounds to say they're ready, which skips the wait.
+  sneak-to-ready: true
+  # Commands players may use during a match.
+  allowed-commands: [leave, forfeit, msg, tell, r, reply, w, me]
+  # Commands run by the console when a match ends. {winner} {loser} {kit} are filled in.
+  win-commands: []
+  lose-commands: []
+  # Let players in a match open chests and other containers inside the arena (kit items could be hidden there).
+  allow-containers: false
+  # After this many seconds past the time limit, a match still going ends in a draw.
+  sudden-death-seconds: 60
+
+own-inventory:
+  # For "/duel <player> own stake": the loser's items go to the winner (as /duel claim mail if they don't fit).
+  allow-stake: true
+
+betting:
+  enabled: true
+  min: 100
+  max: 1000000
+  # Part of the pot the server keeps (0.05 = 5%).
+  tax: 0.0
+
+requests:
+  # Seconds before a duel request expires.
+  expire-seconds: 30
+  # Seconds before a player can send the same player another request.
+  cooldown-seconds: 5
+
+queue:
+  # Ranked: allowed Elo gap at the start, how much it grows each second, and the most it grows to.
+  elo-range-start: 75
+  elo-range-per-second: 10
+  elo-range-max: 400
+  # Ranked: largest allowed ping difference in ms (0 = off).
+  max-ping-difference: 0
+  # Two players connecting from the same address are never matched in ranked.
+  block-same-address: true
+
+ranked:
+  start-elo: 1000
+  k-factor: 32
+  placement-matches: 5
+  placement-k-factor: 64
+  floor: 0
+  # After this many ranked games between the same two players in one day, their Elo stops moving.
+  max-same-opponent-per-day: 5
+  # A season reset keeps this part of everyone's distance from start-elo (0.5 = halfway back).
+  season-keep: 0.5
+  divisions:
+    bronze: { name: "<#cd7f32>Bronze", min-elo: 0, commands: [] }
+    silver: { name: "<gray>Silver", min-elo: 1100, commands: [] }
+    gold: { name: "<gold>Gold", min-elo: 1250, commands: [] }
+    diamond: { name: "<aqua>Diamond", min-elo: 1450, commands: [] }
+    master: { name: "<light_purple>Master", min-elo: 1700, commands: [] }
+
+tournament:
+  signup-seconds: 60
+  min-entries: 4
+  # Commands run for every member of the winning entry. {player} {kit} are filled in.
+  winner-commands: []
+
+leaderboards:
+  # How often the leaderboards are read from storage, in seconds.
+  refresh-seconds: 60
+  size: 10

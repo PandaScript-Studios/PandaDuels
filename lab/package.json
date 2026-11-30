@@ -1,0 +1,8 @@
+{
+  "name": "pandaduels-lab",
+  "private": true,
+  "description": "Bots for the PandaDuels lab tests",
+  "dependencies": {
+    "mineflayer": "4.39.0"
+  }
+}

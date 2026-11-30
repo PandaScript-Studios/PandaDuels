@@ -1,0 +1,73 @@
+arenas:
+  map-a:
+    name: Map A
+    bounds: arena;-89;-12;-89;89;41;89
+    spawns:
+      '1':
+      - arena;-43.5;23.0;47.8;-136.8;0.0
+      '2':
+      - arena;44.3;23.0;-40.0;46.3;0.0
+    spectator: arena;-0.2;30.0;4.1;180.0;20.0
+    enabled: true
+    kits:
+    - nodebuff
+    - crystal
+    - boxing
+    - builduhc
+    - gapple
+  map-b:
+    name: Map B
+    bounds: arena;211;-12;-89;389;41;89
+    spawns:
+      '1':
+      - arena;256.5;23.0;47.8;-136.8;0.0
+      '2':
+      - arena;344.3;23.0;-40.0;46.3;0.0
+    spectator: arena;299.8;30.0;4.1;180.0;20.0
+    enabled: true
+    kits:
+    - nodebuff
+    - crystal
+    - boxing
+    - builduhc
+    - gapple
+  map-c:
+    name: Map C
+    bounds: arena;-389;-12;-89;-211;41;89
+    spawns:
+      '1':
+      - arena;-343.5;23.0;47.8;-136.8;0.0
+      '2':
+      - arena;-255.7;23.0;-40.0;46.3;0.0
+    spectator: arena;-300.2;30.0;4.1;180.0;20.0
+    enabled: true
+    kits:
+    - nodebuff
+    - crystal
+    - boxing
+    - builduhc
+    - gapple
+  sumo-1:
+    name: Sumo 1
+    bounds: arena;990;50;990;1010;75;1010
+    spawns:
+      '1':
+      - arena;997.5;61.0;1000.5;-90.0;0.0
+      '2':
+      - arena;1003.5;61.0;1000.5;90.0;0.0
+    spectator: arena;1000.5;66.0;992.5;0.0;30.0
+    enabled: true
+    kits:
+    - sumo
+  sumo-2:
+    name: Sumo 2
+    bounds: arena;1090;50;990;1110;75;1010
+    spawns:
+      '1':
+      - arena;1097.5;61.0;1000.5;-90.0;0.0
+      '2':
+      - arena;1103.5;61.0;1000.5;90.0;0.0
+    spectator: arena;1100.5;66.0;992.5;0.0;30.0
+    enabled: true
+    kits:
+    - sumo

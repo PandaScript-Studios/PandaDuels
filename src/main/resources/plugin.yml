@@ -1,0 +1,81 @@
+name: PandaDuels
+version: '${project.version}'
+main: dev.pandascript.pandaduels.PandaDuelsPlugin
+api-version: '1.20'
+folia-supported: true
+author: PandaScript
+website: https://pandascript.dev
+description: Duels, practice, ranked queues, parties, tournaments and betting for Paper and Folia.
+softdepend: [Vault, PlaceholderAPI]
+libraries:
+  - com.zaxxer:HikariCP:5.1.0
+  - org.xerial:sqlite-jdbc:3.46.1.3
+  - org.mariadb.jdbc:mariadb-java-client:3.4.1
+
+commands:
+  duel:
+    description: Challenge a player, or answer a challenge.
+    usage: /duel <player> [kit] [rounds] [$bet] [stake]
+    permission: pandaduels.use
+  party:
+    description: Party commands.
+    aliases: [p]
+    permission: pandaduels.party
+  queue:
+    description: Join a queue.
+    aliases: [q]
+    permission: pandaduels.queue
+  leave:
+    description: Leave your queue, match, spectating or tournament.
+    aliases: [forfeit]
+    permission: pandaduels.use
+  spectate:
+    description: Watch a player's match.
+    aliases: [spec]
+    permission: pandaduels.spectate
+  stats:
+    description: Duel stats.
+    permission: pandaduels.use
+  leaderboard:
+    description: Leaderboards.
+    aliases: [lb, top]
+    permission: pandaduels.use
+  duelhistory:
+    description: Recent matches.
+    aliases: [matches]
+    permission: pandaduels.use
+  kiteditor:
+    description: Arrange a kit's items.
+    aliases: [editkit, layout]
+    permission: pandaduels.use
+  tournament:
+    description: Join or leave the tournament.
+    aliases: [tourney]
+    permission: pandaduels.use
+  pandaduels:
+    description: PandaDuels setup and staff tools.
+    aliases: [pd]
+
+permissions:
+  pandaduels.use:
+    default: true
+  pandaduels.duel:
+    default: true
+  pandaduels.duel.stake:
+    description: Own-inventory duels where the loser's items go to the winner.
+    default: true
+  pandaduels.queue:
+    default: true
+  pandaduels.party:
+    default: true
+  pandaduels.spectate:
+    default: true
+  pandaduels.bypass.requests:
+    description: Send duel requests to players who turned them off.
+    default: op
+  pandaduels.bypass.commands:
+    description: Use any command during a match.
+    default: op
+  pandaduels.admin:
+    description: Set up arenas and kits, run tournaments, fix bets.
+    default: op

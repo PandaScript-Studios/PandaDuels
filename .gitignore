@@ -1,0 +1,8 @@
+target/
+*.iml
+.idea/
+.DS_Store
+lab/run/
+lab/.rcon
+lab/run-folia/
+lab/node_modules/
