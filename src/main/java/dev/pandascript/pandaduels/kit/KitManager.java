@@ -25,8 +25,10 @@ public final class KitManager {
     private final File file;
     private final Logger log;
     private final Map<String, Kit> kits = new ConcurrentHashMap<>();
+    /** Version 2 added no_friendly_fire and build_height_limit; older files get them on every kit that relied on the old behaviour. */
+    private static final int RULES_VERSION = 2;
     /** Kits that failed to load, kept as read so save() doesn't delete them from kits.yml. */
-    private final Map<String, ConfigurationSection> unreadable = new ConcurrentHashMap<>();
+    private final Map<String, Object> unreadable = new ConcurrentHashMap<>();
 
     public KitManager(File dataFolder, Logger log) {
         this.file = new File(dataFolder, "kits.yml");
@@ -74,6 +76,7 @@ public final class KitManager {
             throw new IllegalArgumentException("kit '" + id + "' already exists");
         }
         Kit k = new Kit(key);
+        k.rules().add(Rule.NO_FRIENDLY_FIRE);
         unreadable.remove(key);
         kits.put(key, k);
         return k;
@@ -94,15 +97,31 @@ public final class KitManager {
         if (root == null) {
             return;
         }
+        boolean migrate = yaml.getInt("rules-version", 1) < RULES_VERSION;
+        int migrated = 0;
         for (String id : root.getKeys(false)) {
-            ConfigurationSection s = root.getConfigurationSection(id);
+            Object raw = root.get(id);
             try {
+                if (!(raw instanceof ConfigurationSection s)) {
+                    throw new IllegalArgumentException("not a section");
+                }
                 Kit k = read(id, s);
+                if (migrate) {
+                    k.rules().add(Rule.NO_FRIENDLY_FIRE);
+                    if (k.allowsBuilding()) {
+                        k.rules().add(Rule.BUILD_HEIGHT_LIMIT);
+                    }
+                    migrated++;
+                }
                 kits.put(k.id(), k);
             } catch (Exception ex) {
-                unreadable.put(id, s);
+                unreadable.put(id, raw);
                 log.severe("Kit " + id + " could not be loaded and is skipped (it stays in kits.yml): " + ex);
             }
+        }
+        if (migrated > 0) {
+            log.info("Added no_friendly_fire (and build_height_limit on building kits) to " + migrated
+                    + " kits to keep their old behaviour; kits.yml is rewritten on the next kit change.");
         }
     }
 
@@ -148,6 +167,7 @@ public final class KitManager {
 
     public synchronized void save() {
         YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("rules-version", RULES_VERSION);
         unreadable.forEach((id, s) -> yaml.set("kits." + id, s));
         for (Kit k : kits.values()) {
             String p = "kits." + k.id() + ".";

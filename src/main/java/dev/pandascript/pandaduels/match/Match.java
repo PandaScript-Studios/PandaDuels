@@ -418,7 +418,7 @@ public final class Match {
     public synchronized boolean hit(UUID attacker, UUID victim) {
         MatchPlayer a = players.get(attacker);
         MatchPlayer v = players.get(victim);
-        if (a == null || v == null || phase != Phase.FIGHTING) {
+        if (a == null || v == null || phase != Phase.FIGHTING || a.team == v.team) {
             return false;
         }
         a.hits++;
@@ -459,7 +459,9 @@ public final class Match {
             v.deaths++;
             MatchPlayer k = killer == null ? null : players.get(killer);
             if (k != null && k != v) {
-                k.kills++;
+                if (k.team != v.team) {
+                    k.kills++;
+                }
                 broadcast(pd.msg().get("match-killed", "victim", v.name, "killer", k.name,
                         "health", killerHealth > 0 ? " (" + String.format("%.1f", killerHealth / 2) + "❤)" : ""));
             } else {
