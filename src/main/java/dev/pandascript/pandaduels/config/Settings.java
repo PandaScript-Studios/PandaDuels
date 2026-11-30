@@ -23,6 +23,7 @@ public final class Settings {
     public final String mysqlParameters;
     public String lobby;
 
+    public final boolean updateChecker;
     public final boolean lobbyItems;
     public final boolean lobbyClear;
     public final List<LobbyItem> lobbyItemList = new ArrayList<>();
@@ -83,6 +84,7 @@ public final class Settings {
         mysqlParameters = c.getString("storage.mysql.parameters", "");
         lobby = c.getString("lobby", "");
 
+        updateChecker = c.getBoolean("update-checker", true);
         lobbyItems = c.getBoolean("lobby-items.enabled", false);
         lobbyClear = c.getBoolean("lobby-items.clear-inventory", true);
         ConfigurationSection items = c.getConfigurationSection("lobby-items.items");

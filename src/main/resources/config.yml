@@ -1,6 +1,10 @@
 # PandaDuels by PandaScript. Every setting has a comment; change it and use /pd reload, or restart.
 # Settings marked "restart to apply" are read once at startup and ignore /pd reload.
 
+# Check for new PandaDuels versions at start and every 6 hours. Staff with pandaduels.admin are told when they join.
+# Restart to apply.
+update-checker: true
+
 storage:
   # sqlite (a file in this folder) or mysql (also works for MariaDB). All storage settings: restart to apply.
   type: sqlite

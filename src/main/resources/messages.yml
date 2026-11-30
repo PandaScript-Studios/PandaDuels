@@ -9,6 +9,7 @@ busy: "<prefix><red>Finish what you're doing first (match, queue or spectating).
 target-busy: "<prefix><red><white><name></white> is busy right now."
 no-arena: "<prefix><yellow>All arenas for <white><kit></white> are in use. You'll start as soon as one is free."
 reloaded: "<prefix><green>Reloaded."
+update-available: "<prefix><yellow>PandaDuels <white><latest></white> is out. This server runs <white><running></white>. <click:open_url:'https://github.com/PandaScript-Studios/PandaDuels/releases/latest'><aqua><u>Download</u></aqua></click>"
 
 request-sent: "<prefix><gray>Sent <white><name></white> a <white><kit></white> duel<extra>. It expires in <seconds> s."
 request-received: "<prefix><white><name></white> <gray>wants to duel you: <white><kit></white><extra>. <click:run_command:'/duel accept <name>'><green><bold>[Accept]</bold></green></click> <click:run_command:'/duel deny <name>'><red><bold>[Deny]</bold></red></click>"

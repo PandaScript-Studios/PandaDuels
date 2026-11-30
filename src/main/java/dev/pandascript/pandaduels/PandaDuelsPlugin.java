@@ -33,6 +33,7 @@ import dev.pandascript.pandaduels.queue.QueueManager;
 import dev.pandascript.pandaduels.storage.Database;
 import dev.pandascript.pandaduels.storage.Storage;
 import dev.pandascript.pandaduels.tournament.TournamentManager;
+import dev.pandascript.pandaduels.update.UpdateChecker;
 import dev.pandascript.pandaduels.util.Sched;
 import dev.pandascript.pandaduels.util.Tags;
 import net.milkbowl.vault.economy.Economy;
@@ -81,6 +82,7 @@ public final class PandaDuelsPlugin extends JavaPlugin {
     private KitEditor editor;
     private Menus menus;
     private Metrics metrics;
+    private UpdateChecker updates;
     private volatile boolean stopping;
 
     /** For other plugins: {@code PandaDuelsPlugin.get().matches().of(uuid)} and so on. */
@@ -170,6 +172,10 @@ public final class PandaDuelsPlugin extends JavaPlugin {
         }
 
         startMetrics();
+        if (settings.updateChecker) {
+            updates = new UpdateChecker(sched, getLogger(), getPluginMeta().getVersion());
+            updates.start();
+        }
         getLogger().info("PandaDuels " + getPluginMeta().getVersion() + " ready on " + (Sched.isFolia() ? "Folia" : "Paper")
                 + ": " + kits.all().size() + " kits, " + arenas.all().size() + " arenas, storage " + settings.storageType
                 + (escrow.available() ? ", betting via Vault" : ", no Vault economy (betting off)") + ".");
@@ -206,6 +212,9 @@ public final class PandaDuelsPlugin extends JavaPlugin {
         stopping = true;
         if (metrics != null) {
             metrics.shutdown();
+        }
+        if (updates != null) {
+            updates.stop();
         }
         if (tournaments != null) {
             tournaments.shutdown();
@@ -347,6 +356,11 @@ public final class PandaDuelsPlugin extends JavaPlugin {
 
     public KitEditor editor() {
         return editor;
+    }
+
+    /** Null when update-checker is off in config.yml. */
+    public UpdateChecker updates() {
+        return updates;
     }
 
     public Menus menus() {

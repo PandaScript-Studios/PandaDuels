@@ -34,6 +34,11 @@ public final class ConnectionListener implements Listener {
     public static void joined(PandaDuelsPlugin pd, Player p) {
         UUID u = p.getUniqueId();
         pd.profiles().load(p);
+        String newer = pd.updates() == null ? null : pd.updates().newer();
+        if (newer != null && p.hasPermission("pandaduels.admin")) {
+            pd.sched().entityLater(p, 40, () -> pd.msg().send(p, "update-available", "latest", newer, "running",
+                    pd.getPluginMeta().getVersion()));
+        }
         Match m = pd.matches().of(u);
         if (m != null) {
             m.reconnected(p);
