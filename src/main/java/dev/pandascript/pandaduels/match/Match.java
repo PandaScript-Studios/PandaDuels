@@ -873,12 +873,12 @@ public final class Match {
         List<String> cmds = new ArrayList<>();
         for (UUID w : winners) {
             for (String c : pd.settings().winCommands) {
-                cmds.add(fill(c, players.get(w).name, loserNames));
+                cmds.add(fill(c, players.get(w).name, loserNames, players.get(w).name, kit.id()));
             }
         }
         for (UUID l : losers) {
             for (String c : pd.settings().loseCommands) {
-                cmds.add(fill(c, winnerNames, players.get(l).name).replace("{player}", players.get(l).name));
+                cmds.add(fill(c, winnerNames, players.get(l).name, players.get(l).name, kit.id()));
             }
         }
         if (!cmds.isEmpty()) {
@@ -886,9 +886,10 @@ public final class Match {
         }
     }
 
-    private String fill(String cmd, String winner, String loser) {
-        return cmd.replace("{winner}", winner).replace("{loser}", loser).replace("{kit}", kit.id())
-                .replace("{player}", winner);
+    /** {player} is the player the command runs for: a winner in win-commands, a loser in lose-commands. */
+    static String fill(String cmd, String winner, String loser, String player, String kitId) {
+        return cmd.replace("{winner}", winner).replace("{loser}", loser).replace("{kit}", kitId)
+                .replace("{player}", player);
     }
 
     private String names(Collection<UUID> ids) {
