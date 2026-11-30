@@ -1,11 +1,13 @@
 package dev.pandascript.pandaduels.player;
 
+import dev.pandascript.pandaduels.storage.StatsRow;
 import dev.pandascript.pandaduels.storage.Storage;
 import dev.pandascript.pandaduels.util.ItemCodec;
 import dev.pandascript.pandaduels.kit.Kit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -53,18 +55,34 @@ public final class ProfileManager {
                 });
     }
 
-    /** Re-reads an online player's stats after storage was changed behind the profile's back. */
-    public CompletableFuture<Void> reloadStats(UUID uuid) {
+    /**
+     * Deletes a player's stats. For an online player memory is cleared and the delete queued under the same lock
+     * StatsService saves under, so storage (one FIFO thread) sees the reset and any later result in that order.
+     */
+    public CompletableFuture<Void> resetStats(UUID uuid) {
+        Profile profile = online.get(uuid);
+        if (profile == null) {
+            return storage.resetStats(uuid);
+        }
+        synchronized (profile) {
+            profile.allStats().clear();
+            return storage.resetStats(uuid);
+        }
+    }
+
+    /** The season formula for an online player's cached stats, saved in the same lock; storage did the rest. */
+    public CompletableFuture<Void> softenStats(UUID uuid, int base, double keep) {
         Profile profile = online.get(uuid);
         if (profile == null) {
             return CompletableFuture.completedFuture(null);
         }
-        return storage.loadStats(uuid).thenAccept(stats -> {
-            synchronized (profile) {
-                profile.allStats().clear();
-                profile.putStats(stats);
+        synchronized (profile) {
+            for (StatsRow r : profile.allStats().values()) {
+                r.elo = (int) Math.round(base + (r.elo - base) * keep);
+                r.streak = 0;
             }
-        });
+            return storage.saveStats(uuid, new ArrayList<>(profile.allStats().values()));
+        }
     }
 
     public void unload(UUID uuid) {

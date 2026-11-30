@@ -580,7 +580,7 @@ public final class AdminCommand implements TabExecutor {
         pd.storage().softenElo(pd.settings().startElo, pd.settings().seasonKeep).thenCompose(n -> {
             pd.storage().meta("season", String.valueOf(System.currentTimeMillis()));
             CompletableFuture<?>[] reloads = pd.getServer().getOnlinePlayers().stream()
-                    .map(p -> pd.profiles().reloadStats(p.getUniqueId())).toArray(CompletableFuture[]::new);
+                    .map(p -> pd.profiles().softenStats(p.getUniqueId(), pd.settings().startElo, pd.settings().seasonKeep)).toArray(CompletableFuture[]::new);
             return CompletableFuture.allOf(reloads).thenRun(() -> say(s, "Season reset: " + n + " stat rows changed."));
         });
     }
@@ -649,7 +649,7 @@ public final class AdminCommand implements TabExecutor {
                 pd.msg().send(s, "unknown-player", "name", a[0]);
                 return;
             }
-            pd.storage().resetStats(u).thenCompose(v -> pd.profiles().reloadStats(u))
+            pd.profiles().resetStats(u)
                     .thenRun(() -> say(s, "Stats of " + a[0] + " deleted."));
         });
     }
